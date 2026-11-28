@@ -1,0 +1,11 @@
+{
+  "name": "airguard",
+  "version": "1.0.0",
+  "description": "AirGuard – GenAI-powered Clean Air Assistant",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

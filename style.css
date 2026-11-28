@@ -135,6 +135,25 @@ ul { padding-left: 1.2em; }
 .form-group { margin-bottom: 1.25rem; }
 .form-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; font-size: 0.9rem; }
 .form-group small { display: block; color: var(--text2); font-size: 0.8rem; margin-top: 0.3rem; }
+
+/* Location row */
+.location-row { display: flex; gap: 0.5rem; }
+.location-row input { flex: 1; }
+.btn-locate {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.btn-locate:hover { border-color: var(--accent2); color: var(--accent2); }
+.btn-locate:disabled { opacity: 0.6; cursor: not-allowed; }
 input[type="text"], input[type="password"], select, textarea {
   width: 100%;
   background: var(--bg3);

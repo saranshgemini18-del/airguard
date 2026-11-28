@@ -36,10 +36,18 @@
         <p>Your GenAI-powered guide to cleaner air, healthier living, and smarter choices during smog season.</p>
       </div>
       <form id="setup-form">
+        <!-- Location Row -->
         <div class="form-group">
           <label for="city-input">📍 Your City / Location</label>
-          <input id="city-input" type="text" placeholder="e.g. Delhi, Beijing, Los Angeles..." required />
+          <div class="location-row">
+            <input id="city-input" type="text" placeholder="e.g. Delhi, Beijing, Los Angeles..." />
+            <button type="button" id="detect-location-btn" class="btn-locate" title="Use my current location">
+              <span id="locate-icon">📡</span> Detect
+            </button>
+          </div>
+          <small id="location-status">Allow location access for real-time AQI at your exact position.</small>
         </div>
+
         <div class="form-group">
           <label for="family-size">👨‍👩‍👧‍👦 Household Size</label>
           <select id="family-size">
@@ -74,15 +82,10 @@
             <button type="button" class="chip" data-val="elderly">Elderly</button>
             <button type="button" class="chip" data-val="asthma">Asthma / Respiratory</button>
             <button type="button" class="chip" data-val="pregnancy">Pregnancy</button>
-            <button type="button" class="chip" data-val="none" >None</button>
+            <button type="button" class="chip" data-val="none">None</button>
           </div>
         </div>
-        <div class="form-group">
-          <label for="api-key">🔑 Gemini API Key</label>
-          <input id="api-key" type="password" placeholder="Paste your Gemini API key here..." />
-          <small>Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>. Stored locally only.</small>
-        </div>
-        <button type="submit" class="btn-primary">Start Breathing Better →</button>
+        <button type="submit" class="btn-primary" id="start-btn">Start Breathing Better →</button>
       </form>
     </div>
   </div>
@@ -104,12 +107,13 @@
             <h2 id="aqi-city-name">Your Location</h2>
             <p class="aqi-status" id="aqi-status">Loading air quality data...</p>
             <p class="aqi-updated" id="aqi-updated"></p>
-            <button class="btn-sm" id="refresh-aqi">🔄 Refresh</button>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+              <button class="btn-sm" id="refresh-aqi">🔄 Refresh</button>
+              <button class="btn-sm" id="reloc-aqi">📡 Re-detect Location</button>
+            </div>
           </div>
         </div>
-        <div class="pollutant-cards" id="pollutant-cards">
-          <!-- Filled by JS -->
-        </div>
+        <div class="pollutant-cards" id="pollutant-cards"></div>
       </div>
 
       <div class="alert-banner hidden" id="alert-banner">
@@ -132,24 +136,15 @@
           <ul class="action-list" id="quick-actions">
             <li class="action-item">
               <span class="action-icon">🪟</span>
-              <div>
-                <strong>Keep windows closed</strong>
-                <small>AQI is elevated – outdoor air is worse than indoor</small>
-              </div>
+              <div><strong>Keep windows closed</strong><small>AQI is elevated – outdoor air is worse than indoor</small></div>
             </li>
             <li class="action-item">
               <span class="action-icon">😷</span>
-              <div>
-                <strong>Wear N95/KN95 outdoors</strong>
-                <small>Basic surgical masks don't filter PM2.5</small>
-              </div>
+              <div><strong>Wear N95/KN95 outdoors</strong><small>Basic surgical masks don't filter PM2.5</small></div>
             </li>
             <li class="action-item">
               <span class="action-icon">🌿</span>
-              <div>
-                <strong>Run your air purifier</strong>
-                <small>Keep on medium setting, clean filter weekly</small>
-              </div>
+              <div><strong>Run your air purifier</strong><small>Keep on medium setting, clean filter weekly</small></div>
             </li>
           </ul>
         </div>
@@ -184,7 +179,6 @@
         <div class="spinner"></div><span>Building your personalised routine...</span>
       </div>
       <div class="routines-grid" id="routines-grid">
-        <!-- Default cards -->
         <div class="routine-card" data-time="morning">
           <div class="routine-time">🌅 Morning</div>
           <h4>Exercise indoors before 8 AM</h4>
@@ -194,7 +188,7 @@
         <div class="routine-card" data-time="morning">
           <div class="routine-time">🌅 Morning</div>
           <h4>Avoid wood or coal cooking</h4>
-          <p>Traditional solid-fuel cooking releases PM2.5 indoors. Switch to gas or induction on smoggy days. Use an exhaust fan or open a back window.</p>
+          <p>Traditional solid-fuel cooking releases PM2.5 indoors. Switch to gas or induction on smoggy days. Use an exhaust fan.</p>
           <div class="impact-badge yellow">↓ Indoor PM2.5 by 40%</div>
         </div>
         <div class="routine-card" data-time="commute">
@@ -212,25 +206,25 @@
         <div class="routine-card" data-time="home">
           <div class="routine-time">🏠 At Home</div>
           <h4>No synthetic air fresheners</h4>
-          <p>Spray fresheners release VOCs that react with indoor ozone to form formaldehyde. Use beeswax candles or natural essential oils with diffusers.</p>
+          <p>Spray fresheners release VOCs that react with indoor ozone to form formaldehyde. Use beeswax candles or natural essential oils.</p>
           <div class="impact-badge yellow">↓ VOC exposure</div>
         </div>
         <div class="routine-card" data-time="home">
           <div class="routine-time">🏠 At Home</div>
           <h4>Damp-mop floors, skip vacuums</h4>
-          <p>Standard vacuums re-suspend settled PM2.5. Use a HEPA-filtered vacuum or switch to damp mopping which captures particles without airborne release.</p>
+          <p>Standard vacuums re-suspend settled PM2.5. Use a HEPA-filtered vacuum or switch to damp mopping which captures particles.</p>
           <div class="impact-badge green">↓ Resuspended PM by 70%</div>
         </div>
         <div class="routine-card" data-time="evening">
           <div class="routine-time">🌙 Evening</div>
           <h4>No outdoor bonfires or burning</h4>
-          <p>Residential burning is a top contributor to winter smog. Avoid burning garden waste, wood, or garbage. Use community composting instead.</p>
+          <p>Residential burning is a top contributor to winter smog. Avoid burning garden waste, wood, or garbage.</p>
           <div class="impact-badge red">Major smog source</div>
         </div>
         <div class="routine-card" data-time="evening">
           <div class="routine-time">🌙 Evening</div>
           <h4>Shower before bed</h4>
-          <p>Fine particles cling to hair and skin. Showering before bed prevents transferring outdoor pollutants onto pillows where you breathe for 8 hours.</p>
+          <p>Fine particles cling to hair and skin. Showering before bed prevents transferring outdoor pollutants onto pillows.</p>
           <div class="impact-badge yellow">↓ Night-time inhalation</div>
         </div>
       </div>
@@ -294,7 +288,7 @@
         <div class="hack-card">
           <div class="hack-icon">🌿</div>
           <h4>Air-Purifying Plants</h4>
-          <p>Spider plants, peace lilies, and snake plants absorb VOCs including formaldehyde and benzene. Place 1 plant per 100 sq ft for measurable effect.</p>
+          <p>Spider plants, peace lilies, and snake plants absorb VOCs including formaldehyde and benzene. Place 1 plant per 100 sq ft.</p>
           <div class="hack-cost">Cost: 🟢 Low (\$5–20)</div>
           <div class="hack-effect">Effect: ↓ VOCs by 10–30%</div>
         </div>
@@ -302,7 +296,7 @@
           <div class="hack-badge">⭐ Best Value</div>
           <div class="hack-icon">💨</div>
           <h4>DIY Air Purifier (Corsi-Rosenthal Box)</h4>
-          <p>Stack 4 MERV-13 furnace filters around a box fan with tape. Provides HEPA-equivalent filtration for under \$50 and cleans a room in 20 minutes.</p>
+          <p>Stack 4 MERV-13 furnace filters around a box fan with tape. Provides HEPA-equivalent filtration for under \$50.</p>
           <div class="hack-cost">Cost: 🟢 Low (\$30–50)</div>
           <div class="hack-effect">Effect: ↓ PM2.5 by 70–90%</div>
         </div>
@@ -316,35 +310,35 @@
         <div class="hack-card">
           <div class="hack-icon">🍳</div>
           <h4>Kitchen Exhaust Discipline</h4>
-          <p>Always run the range hood when cooking. High-heat cooking generates PM2.5 indoors comparable to outdoor smog. Vent to outside, not recirculating.</p>
+          <p>Always run the range hood when cooking. High-heat cooking generates PM2.5 indoors comparable to outdoor smog.</p>
           <div class="hack-cost">Cost: 🟢 Free</div>
           <div class="hack-effect">Effect: ↓ Cooking PM by 60%</div>
         </div>
         <div class="hack-card">
           <div class="hack-icon">💧</div>
           <h4>Maintain 40–60% Humidity</h4>
-          <p>Low humidity causes airborne particles to stay suspended longer. High humidity grows mold. Use a hygrometer and smart humidifier to stay in the sweet spot.</p>
+          <p>Low humidity causes airborne particles to stay suspended longer. High humidity grows mold. Use a smart humidifier.</p>
           <div class="hack-cost">Cost: 🟡 Medium (\$30–80)</div>
           <div class="hack-effect">Effect: Optimal particle settling</div>
         </div>
         <div class="hack-card">
           <div class="hack-icon">🧹</div>
           <h4>HEPA Vacuum + Damp Cloth</h4>
-          <p>Use HEPA-filter vacuums only. Wipe surfaces with damp microfiber cloths. Dusting with dry cloths re-releases settled PM2.5 back into breathing air.</p>
+          <p>Use HEPA-filter vacuums only. Wipe surfaces with damp microfiber cloths to capture without re-releasing particles.</p>
           <div class="hack-cost">Cost: 🟡 Medium</div>
           <div class="hack-effect">Effect: ↓ Settled dust re-emission</div>
         </div>
         <div class="hack-card">
           <div class="hack-icon">🕯️</div>
           <h4>Switch to Beeswax Candles</h4>
-          <p>Paraffin candles emit benzene and toluene. Beeswax candles are naturally air-purifying and emit negative ions that neutralize airborne pollutants.</p>
+          <p>Paraffin candles emit benzene and toluene. Beeswax candles are naturally air-purifying and emit negative ions.</p>
           <div class="hack-cost">Cost: 🟡 Medium</div>
           <div class="hack-effect">Effect: ↓ Indoor VOCs</div>
         </div>
         <div class="hack-card">
           <div class="hack-icon">🛡️</div>
           <h4>Create a Clean Room</h4>
-          <p>Designate one room (usually a bedroom) as your clean-air sanctuary. Seal it well, run a purifier continuously, and sleep with the door closed.</p>
+          <p>Designate one room as your clean-air sanctuary. Seal it well, run a purifier continuously, sleep with the door closed.</p>
           <div class="hack-cost">Cost: 🟡 Medium</div>
           <div class="hack-effect">Effect: ↓ Night exposure by 80%</div>
         </div>
@@ -409,126 +403,63 @@
         <h2>🌍 My Environmental Impact</h2>
         <p>See how your choices ripple out to your family, community, and the planet.</p>
       </div>
-
       <div class="impact-tracker">
         <h3>📊 Track Your Actions This Week</h3>
         <div class="tracker-grid" id="tracker-grid">
           <div class="tracker-item">
             <input type="checkbox" id="t1" class="tracker-check" data-points="15" data-co2="0.8">
-            <label for="t1">
-              <span class="t-icon">🚶</span>
-              <span class="t-text">Walked/cycled instead of driving</span>
-              <span class="t-impact">-0.8 kg CO₂ / -15% PM exposure</span>
-            </label>
+            <label for="t1"><span class="t-icon">🚶</span><span class="t-text">Walked/cycled instead of driving</span><span class="t-impact">-0.8 kg CO₂ / -15% PM exposure</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t2" class="tracker-check" data-points="10" data-co2="0.4">
-            <label for="t2">
-              <span class="t-icon">🚌</span>
-              <span class="t-text">Used public transport</span>
-              <span class="t-impact">-0.4 kg CO₂ / -20% road exposure</span>
-            </label>
+            <label for="t2"><span class="t-icon">🚌</span><span class="t-text">Used public transport</span><span class="t-impact">-0.4 kg CO₂ / -20% road exposure</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t3" class="tracker-check" data-points="8" data-co2="0.2">
-            <label for="t3">
-              <span class="t-icon">🌿</span>
-              <span class="t-text">Ran air purifier all day</span>
-              <span class="t-impact">-70% indoor PM2.5 for family</span>
-            </label>
+            <label for="t3"><span class="t-icon">🌿</span><span class="t-text">Ran air purifier all day</span><span class="t-impact">-70% indoor PM2.5 for family</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t4" class="tracker-check" data-points="12" data-co2="1.2">
-            <label for="t4">
-              <span class="t-icon">🍳</span>
-              <span class="t-text">Switched from gas to induction cooking</span>
-              <span class="t-impact">-1.2 kg CO₂ / -40% kitchen PM</span>
-            </label>
+            <label for="t4"><span class="t-icon">🍳</span><span class="t-text">Switched from gas to induction cooking</span><span class="t-impact">-1.2 kg CO₂ / -40% kitchen PM</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t5" class="tracker-check" data-points="5" data-co2="0.1">
-            <label for="t5">
-              <span class="t-icon">🪟</span>
-              <span class="t-text">Kept windows closed during high AQI</span>
-              <span class="t-impact">-50% PM2.5 infiltration</span>
-            </label>
+            <label for="t5"><span class="t-icon">🪟</span><span class="t-text">Kept windows closed during high AQI</span><span class="t-impact">-50% PM2.5 infiltration</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t6" class="tracker-check" data-points="20" data-co2="2.5">
-            <label for="t6">
-              <span class="t-icon">🌱</span>
-              <span class="t-text">Planted/watered indoor air plants</span>
-              <span class="t-impact">+VOC absorption / mental health</span>
-            </label>
+            <label for="t6"><span class="t-icon">🌱</span><span class="t-text">Planted/watered indoor air plants</span><span class="t-impact">+VOC absorption / mental health</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t7" class="tracker-check" data-points="6" data-co2="0.3">
-            <label for="t7">
-              <span class="t-icon">🛁</span>
-              <span class="t-text">Showered before bed (removed particles)</span>
-              <span class="t-impact">-80% overnight particle inhalation</span>
-            </label>
+            <label for="t7"><span class="t-icon">🛁</span><span class="t-text">Showered before bed</span><span class="t-impact">-80% overnight particle inhalation</span></label>
           </div>
           <div class="tracker-item">
             <input type="checkbox" id="t8" class="tracker-check" data-points="18" data-co2="1.8">
-            <label for="t8">
-              <span class="t-icon">🛻</span>
-              <span class="t-text">Car-pooled with others</span>
-              <span class="t-impact">-50% per-person vehicle emissions</span>
-            </label>
+            <label for="t8"><span class="t-icon">🛻</span><span class="t-text">Car-pooled with others</span><span class="t-impact">-50% per-person vehicle emissions</span></label>
           </div>
         </div>
       </div>
-
       <div class="impact-results">
-        <div class="impact-metric">
-          <div class="metric-value" id="metric-points">0</div>
-          <div class="metric-label">🏆 Clean Air Points</div>
-        </div>
-        <div class="impact-metric">
-          <div class="metric-value" id="metric-co2">0.0</div>
-          <div class="metric-label">🌿 kg CO₂ Avoided</div>
-        </div>
-        <div class="impact-metric">
-          <div class="metric-value" id="metric-level">Starter</div>
-          <div class="metric-label">🌟 Your Level</div>
-        </div>
+        <div class="impact-metric"><div class="metric-value" id="metric-points">0</div><div class="metric-label">🏆 Clean Air Points</div></div>
+        <div class="impact-metric"><div class="metric-value" id="metric-co2">0.0</div><div class="metric-label">🌿 kg CO₂ Avoided</div></div>
+        <div class="impact-metric"><div class="metric-value" id="metric-level">Starter</div><div class="metric-label">🌟 Your Level</div></div>
       </div>
-
       <div class="card">
         <h3>🌍 Community & Global Impact</h3>
         <div class="impact-explainer">
           <div class="impact-chain">
-            <div class="chain-item">
-              <span class="chain-icon">👤</span>
-              <strong>You</strong>
-              <small>Reduced exposure, better health</small>
-            </div>
+            <div class="chain-item"><span class="chain-icon">👤</span><strong>You</strong><small>Reduced exposure, better health</small></div>
             <div class="chain-arrow">→</div>
-            <div class="chain-item">
-              <span class="chain-icon">👨‍👩‍👧</span>
-              <strong>Family</strong>
-              <small>Fewer sick days, lower medical costs</small>
-            </div>
+            <div class="chain-item"><span class="chain-icon">👨‍👩‍👧</span><strong>Family</strong><small>Fewer sick days, lower medical costs</small></div>
             <div class="chain-arrow">→</div>
-            <div class="chain-item">
-              <span class="chain-icon">🏘️</span>
-              <strong>Neighborhood</strong>
-              <small>Social proof, neighbors follow</small>
-            </div>
+            <div class="chain-item"><span class="chain-icon">🏘️</span><strong>Neighborhood</strong><small>Social proof, neighbors follow</small></div>
             <div class="chain-arrow">→</div>
-            <div class="chain-item">
-              <span class="chain-icon">🌍</span>
-              <strong>City</strong>
-              <small>Reduced peak smog days per year</small>
-            </div>
+            <div class="chain-item"><span class="chain-icon">🌍</span><strong>City</strong><small>Reduced peak smog days per year</small></div>
           </div>
-          <blockquote class="impact-quote">
-            "If 10% of a city's households cut their PM2.5 contribution by 30%, studies show a measurable decline in hospital admissions within one smog season."
-          </blockquote>
+          <blockquote class="impact-quote">"If 10% of a city's households cut their PM2.5 contribution by 30%, studies show a measurable decline in hospital admissions within one smog season."</blockquote>
         </div>
       </div>
-
       <div class="card">
         <h3>🤖 AI Impact Analysis</h3>
         <p>Get a personalised analysis of how your choices this week affect your family and community:</p>
@@ -540,9 +471,7 @@
 
   </main>
 
-  <!-- ========= TOAST NOTIFICATIONS ========= -->
   <div id="toast-container"></div>
-
   <script src="app.js"></script>
 </body>
 </html>
